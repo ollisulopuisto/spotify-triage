@@ -267,8 +267,12 @@ export function search(tracks, query, filters = {}) {
 
 // --- sorting ---------------------------------------------------------------
 
+// One shared collator: localeCompare with an options object builds a new
+// collator on every call, and a sort comparator calls this O(n log n) times.
+const textCollator = new Intl.Collator(undefined, { sensitivity: 'base' });
+
 function cmpText(a, b) {
-  return a.localeCompare(b, undefined, { sensitivity: 'base' });
+  return textCollator.compare(a, b);
 }
 
 export const SORTS = {
