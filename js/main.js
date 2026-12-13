@@ -7,7 +7,7 @@ import {
 import * as auth from './auth.js';
 import * as cloud from './cloud.js';
 import {
-  buildLibrary, groupAlbums, search, sortResults, facets, SORTS,
+  buildLibrary, groupAlbums, countAlbums, search, sortResults, facets, SORTS,
   alphaCounts, initialOf, artUrl, filedYearOf, yearCounts, byBucket,
 } from './library.js';
 import { guardIme } from './imeEnter.js';
@@ -987,7 +987,7 @@ function selectedTrackIds() {
 function renderCounts() {
   const nAlbums = state.view === 'albums'
     ? baseCache.length
-    : groupAlbums(state.matched).length;
+    : countAlbums(state.matched);
 
   $('count').textContent = state.library.tracks.length
     ? `${plural(state.matched.length, 'track', 'tracks')} · ${plural(nAlbums, 'album', 'albums')}`
