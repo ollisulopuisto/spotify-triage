@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  normalize, buildLibrary, groupAlbums, parseQuery, search, sortResults, facets,
+  normalize, buildLibrary, groupAlbums, countAlbums, parseQuery, search, sortResults, facets,
   initialOf, alphaCounts, byInitial,
   artUrl, filedYearOf, yearCounts, byBucket,
 } from '../js/library.js';
@@ -339,4 +339,30 @@ test('filing years bucket by when something first entered the crate', () => {
   assert.equal(counts.get('2019'), 2);
   assert.equal(counts.get('2021'), 0, 'a year with nothing filed still shows');
   assert.deepEqual(byBucket(items, '2019', filedYearOf).length, 2);
+});
+
+
+test('count-only album totals agree with grouping for generated search results', () => {
+  let seed = 301;
+  const pick = (n) => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return (seed >>> 16) % n;
+  };
+  assert.equal(countAlbums([]), 0);
+  for (let trial = 0; trial < 100; trial++) {
+    const raw = Array.from({ length: pick(100) }, (_, i) => track({
+      id: `t-${trial}-${i}`,
+      name: i % 3 ? 'Jóga' : 'Venus',
+      albumId: i % 11 === 0 ? null : `a-${pick(16)}`,
+      albumName: 'Shared title',
+    }));
+    const { tracks } = buildLibrary([playlist('p1', 'Monthly', raw)]);
+    const matches = search(tracks, ['', 'track:joga', 'track:venus', 'missing'][trial % 4]);
+    assert.equal(countAlbums(matches), groupAlbums(matches).length);
+  }
+  const { tracks } = buildLibrary([playlist('p2', 'One-offs', [
+    track({ id: 'one', albumId: null }),
+    track({ id: 'two', albumId: null }),
+  ])]);
+  assert.equal(countAlbums(tracks), 2, 'one-off tracks have distinct fallback album IDs');
 });

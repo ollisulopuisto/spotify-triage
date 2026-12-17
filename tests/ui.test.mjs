@@ -303,6 +303,12 @@ test('the tracks view lists individual tracks', async () => {
   await page.click('.seg[data-view="tracks"]');
   await page.waitForSelector('.row');
   assert.equal(await page.locator('.row').count(), 18);
+  assert.match(await page.textContent('#count'), /18 tracks · 6 albums/);
+  await page.fill('#q', 'artist:bjork');
+  await page.waitForFunction(() => /3 tracks · 1 album/.test(document.getElementById('count').textContent));
+  assert.equal(await page.locator('.row').count(), 3);
+  await page.fill('#q', '');
+  await page.waitForFunction(() => /18 tracks · 6 albums/.test(document.getElementById('count').textContent));
   await page.click('.seg[data-view="albums"]');
   await page.waitForSelector('.album');
 });
