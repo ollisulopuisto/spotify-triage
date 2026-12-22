@@ -130,6 +130,14 @@ export function groupAlbums(tracks) {
   return albums;
 }
 
+// The Tracks view only needs the number of distinct albums. Do not build
+// artist summaries, collect playlist sources or sort tracks for that count.
+export function countAlbums(tracks) {
+  const ids = new Set();
+  for (const track of tracks) ids.add(track.albumId);
+  return ids.size;
+}
+
 // --- query parsing ---------------------------------------------------------
 
 const FIELD_ALIASES = {
